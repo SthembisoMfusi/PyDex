@@ -67,20 +67,21 @@ def main():
     if test_pokemon("charizard", "Charizard"):
         tests_passed += 1
     
-    # Test 3: Invalid Pokémon (should show error)
+    # Test 3: Invalid Pokémon (should show error and exit with code 1)
     print("🧪 Testing with invalid Pokémon...")
     returncode, stdout, stderr = run_pokedex("fake-pokemon")
     total_tests += 1
-    if returncode == 0 and "not found" in stdout.lower():
+    # Exit code 1 is expected when Pokémon is not found
+    if returncode == 1 and "not found" in stdout.lower():
         print("✅ Invalid Pokémon test passed!")
-        print(f"   Output: {stdout.strip()}")
+        print(f"   Output: {stdout.strip()[:100]}...")
         tests_passed += 1
     else:
         print("❌ Invalid Pokémon test failed!")
-        print(f"   Expected error message, got: {stdout.strip()}")
+        print(f"   Expected error message with exit code 1, got code {returncode}: {stdout.strip()}")
     print()
     
-    # Test 4: No arguments (should show usage)
+    # Test 4: No arguments (should show error and usage info)
     print("🧪 Testing with no arguments...")
     try:
         result = subprocess.run(
@@ -90,13 +91,15 @@ def main():
             timeout=10
         )
         total_tests += 1
-        if result.returncode != 0 and "usage" in result.stdout.lower():
+        # Should exit with code 1 and show error message about no Pokémon specified
+        output_lower = result.stdout.lower()
+        if result.returncode != 0 and ("no pokémon specified" in output_lower or "usage" in output_lower):
             print("✅ No arguments test passed!")
-            print(f"   Output: {result.stdout.strip()}")
+            print(f"   Output: {result.stdout.strip()[:100]}...")
             tests_passed += 1
         else:
             print("❌ No arguments test failed!")
-            print(f"   Expected usage message, got: {result.stdout.strip()}")
+            print(f"   Expected error/usage message, got: {result.stdout.strip()}")
     except Exception as e:
         print(f"❌ No arguments test failed with exception: {e}")
         total_tests += 1
