@@ -80,7 +80,8 @@ def parse_arguments():
         help="Enter the National Pokédex ID number of a Pokémon (e.g., 25 for Pikachu). "
              "Overrides the 'name' argument if both are provided."
     )
-    return parser.parse_args()
+    args = parser.parse_args()
+    return parser, args
 
 
 def get_random_pokemon_id():
@@ -223,7 +224,7 @@ def main():
     5. Provides clear usage instructions and exits if no valid Pokémon
        identifier or lookup method is provided.
     """
-    args = parse_arguments()
+    parser, args = parse_arguments()
 
     identifier = None
     if args.random:
@@ -239,7 +240,7 @@ def main():
         
         print(f"{Fore.YELLOW}Error: No Pokémon specified. Please provide a name/ID or use --random.{Style.RESET_ALL}")
         
-        parse_arguments().print_help()
+        parser.print_help()
         sys.exit(1)
 
     # Fetch Pokémon data using the determined identifier.

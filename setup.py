@@ -9,16 +9,15 @@ import sys
 import os
 
 def run_command(command, description):
-    """Run a command and handle errors."""
     print(f"🔄 {description}...")
     try:
-        result = subprocess.run(command, shell=True, check=True, capture_output=True, text=True)
+        subprocess.run(command, check=True)
         print(f"✅ {description} completed successfully!")
         return True
     except subprocess.CalledProcessError as e:
         print(f"❌ {description} failed!")
-        print(f"Error: {e.stderr}")
         return False
+
 
 def main():
     print("🚀 Setting up PyDex development environment...")
@@ -39,15 +38,17 @@ def main():
         print("✅ Virtual environment already exists")
     
     # Activate virtual environment and install requirements
-    if os.name == 'nt':  # Windows
-        activate_cmd = "venv\\Scripts\\activate"
-        pip_cmd = "venv\\Scripts\\pip"
-    else:  # Unix/Linux/macOS
-        activate_cmd = "source venv/bin/activate"
-        pip_cmd = "venv/bin/pip"
-    
-    if not run_command(f"{pip_cmd} install -r requirements.txt", "Installing dependencies"):
+    if os.name == "nt":
+        venv_python = os.path.join("venv", "Scripts", "python")
+    else:
+        venv_python = os.path.join("venv", "bin", "python")
+
+    if not run_command(
+        [venv_python, "-m", "pip", "install", "-r", "requirements.txt"],
+        "Installing dependencies"
+    ):
         sys.exit(1)
+
     
     print()
     print("🎉 Setup completed successfully!")
